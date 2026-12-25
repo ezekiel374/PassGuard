@@ -1,0 +1,113 @@
+
+# PassGuard: Password Strength & Breach Checker
+
+## Project Overview
+
+PassGuard is a beginner-friendly, local-only Python
+command-line application developed as part of Week 1
+of my remote cybersecurity internship at SkillMe.
+
+The application evaluates password characteristics
+and provides recommendations for improving password
+strength.
+
+It also supports a small local list of common passwords.
+
+## Project Objectives
+
+- Understand password security fundamentals.
+- Evaluate password length and character variety.
+- Identify common passwords using a local text file.
+- Generate password improvement recommendations.
+- Practice secure password input using Python getpass.
+
+## Features
+
+- Minimum password length validation.
+- Lowercase letter detection.
+- Uppercase letter detection.
+- Digit detection.
+- Special symbol detection.
+- Password scoring and classification.
+- Improvement recommendations.
+- Optional local common-password checking.
+- Hidden password input using getpass.
+
+## Technologies Used
+
+- Python 3
+- Git
+- GitHub
+- Visual Studio Code
+- Python getpass
+- Python virtual environment (venv)
+
+## Project Structure
+
+PassGuard/
+├── passguard.py
+├── common_passwords.txt
+├── README.md
+└── .gitignore
+
+## Installation and Usage
+
+1. Clone the repository.
+2. Navigate into the project directory.
+3. Create a Python virtual environment.
+4. Activate the environment.
+5. Run the application.
+
+Command:
+
+python passguard.py
+
+## Password Security
+
+PassGuard uses a simplified five-point scoring model.
+
+Passwords are checked for:
+- Minimum length of 12 characters.
+- Lowercase letters.
+- Uppercase letters.
+- Numbers.
+- Special symbols.
+
+This educational score is not a guarantee of
+password security.
+
+## Privacy and Security
+
+Passwords are entered using Python's getpass module.
+
+The application does not intentionally print, log,
+or save entered passwords.
+
+Password evaluation takes place locally on the
+user's machine. No external password-checking
+service or breach database is contacted.
+
+## Legal and Ethical Statement
+
+Scanning or attacking computer systems that you do
+not own or do not have written permission to test
+is illegal.
+
+This project is designed for educational purposes
+and only runs locally on the user's own machine.
+
+It does not scan, attack, or access external systems.
+
+## Learning Outcomes
+
+- Python functions and conditional statements.
+- Password-strength evaluation.
+- Secure handling of sensitive input.
+- Common-password awareness.
+- Basic cybersecurity ethics.
+- Git and GitHub version control.
+
+## Author
+
+Developed as part of Week 1 of my SkillMe
+Remote Cybersecurity Internship.
