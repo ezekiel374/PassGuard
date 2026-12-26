@@ -1,34 +1,27 @@
 
 """
-PassGuard: Password Strength & Breach Checker
+The project 
 
-A local-only beginner cybersecurity project.
+Checks password length.
+Checks lowercase and uppercase letters.
+Checks digits and symbols.
+Calculates password strength.
+Gives improvement recommendations.
+i also created i file called "checkoassword" that has list sample of common password.
 
-The program:
-- Checks password length.
-- Checks lowercase and uppercase letters.
-- Checks digits and symbols.
-- Calculates password strength.
-- Gives improvement recommendations.
-- Optionally checks a local common-password list.
-
-Passwords are never printed, logged, or saved.
 """
 
 import getpass
 from pathlib import Path
 
 
-# Minimum recommended length for this project.
+# Minimum recommended length use.
 MIN_LENGTH = 12
 
 # Locate the common password file in this project folder.
 PASSWORD_FILE = Path(__file__).with_name("checkpassword")
 
-
-# --------------------------------------------------
-# 1. PASSWORD LENGTH CHECK
-# --------------------------------------------------
+# PASSWORD LENGTH CHECK
 
 def check_length(pw):
     """Return 1 if password meets the minimum length, otherwise 0."""
@@ -39,42 +32,37 @@ def check_length(pw):
     return 0
 
 
-# --------------------------------------------------
-# 2. CHARACTER TYPE CHECKS
-# --------------------------------------------------
+# CHARACTER CHECKS
 
 def check_lowercase(pw):
-    """Check whether the password contains lowercase letters."""
+    """Checking whether the password contains lowercase letters."""
 
     return int(any(char.islower() for char in pw))
 
 
 def check_uppercase(pw):
-    """Check whether the password contains uppercase letters."""
+    """Checking whether the password contains uppercase letters."""
 
     return int(any(char.isupper() for char in pw))
 
 
 def check_digits(pw):
-    """Check whether the password contains digits."""
+    """Checking whether the password contains digits."""
 
     return int(any(char.isdigit() for char in pw))
 
 
 def check_symbols(pw):
-    """Check whether the password contains special symbols."""
+    """Checking whether the password contains special symbols."""
 
     return int(any(not char.isalnum() for char in pw))
 
-
-# --------------------------------------------------
-# 3. COMMON PASSWORD CHECK
-# --------------------------------------------------
+# COMMON PASSWORD CHECK
 
 def is_common_password(pw):
     """
-    Check whether a password appears in the local
-    common-password list.
+    Checking whether a password appears in the local
+    checkpassword file list.
 
     The comparison ignores uppercase/lowercase differences.
     """
@@ -91,13 +79,10 @@ def is_common_password(pw):
 
     return pw.casefold() in common_passwords
 
-
-# --------------------------------------------------
-# 4. PASSWORD STRENGTH EVALUATION
-# --------------------------------------------------
+# PASSWORD STRENGTH EVALUATION
 
 def evaluate_password(pw):
-    """Calculate password score, classification and recommendations."""
+    """ here is to Calculate password score, classification and recommendations."""
 
     checks = {
         "length": check_length(pw),
@@ -126,7 +111,7 @@ def evaluate_password(pw):
     if checks["symbols"] == 0:
         tips.append("Include at least one special symbol.")
 
-    # A known common password is always classified as Weak.
+    # A known common password in the checkpassword is always classified as Weak.
     common = is_common_password(pw)
 
     if common:
@@ -148,10 +133,7 @@ def evaluate_password(pw):
 
     return score, strength, tips, common
 
-
-# --------------------------------------------------
-# 5. MAIN APPLICATION
-# --------------------------------------------------
+# MAIN APPLICATION
 
 def main():
 
@@ -162,7 +144,7 @@ def main():
     print("\nEnter a sample password to evaluate.")
     print("Your password will not be displayed.")
 
-    # Securely collect the password without displaying it.
+    # im allowing it to collect the password without displaying it.
     password = getpass.getpass("\nEnter password: ")
 
     if not password:
