@@ -96,3 +96,59 @@ The application does not intentionally print, log,
 or save entered passwords.
 Password evaluation takes place locally on the
 user's machine.
+
+
+## Week 3 Safe Breach Check with k-Anonymity
+
+Week 3 extends PassGuard with a privacy preserving
+password breach check using the Have I Been Pwned
+(HIBP) Pwned Passwords range API.
+
+## New Features
+SHA-1 hashing using Python hashlib.
+Five-character hash-prefix extraction.
+k-anonymity-based HIBP range API lookup.
+Local matching of returned hash suffixes.
+Breach count reporting.
+Request timeouts and network error handling.
+Offline automated tests using unittest.mock.
+
+# Privacy and Security
+
+PassGuard does not send plaintext passwords to HIBP.
+The application:
+
+Generates a SHA-1 hash locally.
+Extracts the first five characters.
+Sends only those five characters to the HIBP range endpoint.
+Receives matching hash suffixes.
+Compares the remaining hash locally.
+
+The complete password and complete SHA-1 hash are
+never sent to the HIBP service.
+
+SHA-1 is used strictly for the HIBP lookup process.
+It is not used for password storage.
+
+### Technologies
+
+Python 3
+hashlib
+requests
+getpass
+unittest.mock
+pytest
+Git and GitHub
+
+### Week 3 Testing
+
+The automated tests verify:
+
+Breached-password detection.
+Correct breach-count retrieval.
+Five-character prefix-only requests.
+Handling of missing breach matches.
+Network timeout handling.
+
+The tests use mocked network responses and do not
+require an active internet connection.

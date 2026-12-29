@@ -1,31 +1,68 @@
 
 """
-The project 
+PassGuard: Password Strength & Breach Checker
+password never save or print.
 
-Checks password length.
-Checks lowercase and uppercase letters.
-Checks digits and symbols.
-Calculates password strength.
-Gives improvement recommendations.
-i also created i file called "checkoassword" that has list sample of common password.
+Week 1:
+Password length and character checks,Password strength scoring, and Secure password input.
+Week 2:
+Entropy estimation, Common password detection, and Predictable pattern detection.
+Week 3:
+SHA-1 hashing for HIBP range lookup, k-anonymity, Breach count detection, and Network error handling.
 
 """
 
 import getpass
-from pathlib import Path
+import hashlib
 import math
 import re
+from pathlib import Path
 
-# Minimum recommended length use.
+import requests
+
+
+# CONFIGURATION
+
 MIN_LENGTH = 12
-pw = "@Candfada7bbb"
 
-# Calculating entropy
+# Using the existing Week 2 common password file.
+COMMON_PASSWORD_FILE = Path(__file__).with_name("common.txt")
+
+HIBP_RANGE_URL = "https://api.pwnedpasswords.com/range/"
+REQUEST_TIMEOUT = 10
+
+
+# WEEK 1 PASSWORD STRENGTH CHECKS
+
+def check_length(pw):
+    """Check whether the password meets minimum length."""
+    return int(len(pw) >= MIN_LENGTH)
+
+
+def check_lowercase(pw):
+    """Check for lowercase letters."""
+    return int(any(char.islower() for char in pw))
+
+
+def check_uppercase(pw):
+    """Check for uppercase letters."""
+    return int(any(char.isupper() for char in pw))
+
+
+def check_digits(pw):
+    """Check for digits."""
+    return int(any(char.isdigit() for char in pw))
+
+
+def check_symbols(pw):
+    """Check for special symbols."""
+    return int(any(not char.isalnum() for char in pw))
+
+
+# WEEK 2 ENTROPY ESTIMATION
+
 def estimate_entropy(pw):
-    """
-    Estimating password entropy in bits.
-
-    """
+    """Estimate password entropy in bits."""
 
     if not pw:
         return 0.0
@@ -51,16 +88,11 @@ def estimate_entropy(pw):
 
     return round(entropy, 2)
 
-#common  password fxn
 
-COMMON_PASSWORD_FILE = Path(__file__).with_name("common.txt")
-
+# WEEK 2 COMMON PASSWORD DETECTION
 
 def is_common_password(pw):
-    """
-    Checking whether a password appears in common.txt.
-    Comparison ignores uppercase and lowercase differences.
-    """
+    """Check the existing local common-password list."""
 
     if not COMMON_PASSWORD_FILE.exists():
         return False
@@ -70,14 +102,15 @@ def is_common_password(pw):
     ) as file:
 
         common_passwords = {
-            line.strip().lower()
+            line.strip().casefold()
             for line in file
             if line.strip()
         }
 
-    return pw.strip().lower() in common_passwords
+    return pw.strip().casefold() in common_passwords
 
-#Detecting predictable pw pattern 
+
+# WEEK 2 PREDICTABLE PATTERN DETECTION
 
 KEYBOARD_SEQUENCES = [
     "qwerty",
@@ -90,9 +123,7 @@ KEYBOARD_SEQUENCES = [
 
 
 def has_keyboard_sequence(pw):
-    """
-    Detect common keyboard sequences.
-    """
+    """Detect common keyboard sequences."""
 
     pw = pw.lower()
 
@@ -101,12 +132,10 @@ def has_keyboard_sequence(pw):
         for sequence in KEYBOARD_SEQUENCES
     )
 
-#Detecting numerical run
+
 def has_numeric_sequence(pw):
-    """
-    Detect four or more consecutive ascending
-    or descending digits.
-    """
+    """Detect four or more consecutive ascending
+    or descending digits."""
 
     ascending = "0123456789"
     descending = ascending[::-1]
@@ -125,24 +154,19 @@ def has_numeric_sequence(pw):
         )
     )
 
-#Detecting repeated characters
 
 def has_repeated_characters(pw):
-    """
-    Detect three or more consecutive repeated characters.
-    """
+    """Detect three or more consecutive repeated characters."""
 
     return bool(re.search(r"(.)\1{2,}", pw))
 
-#Detecting Year Patterns
+
 def has_year_pattern(pw):
-    """
-    Detect years between 1900 and 2099.
-    """
+    """Detect years between 1900 and 2099."""
 
     return bool(re.search(r"(19|20)\d{2}", pw))
 
-#Detecting Dictionary Words
+
 COMMON_WORDS = {
     "password",
     "welcome",
@@ -156,9 +180,7 @@ COMMON_WORDS = {
 
 
 def has_dictionary_word(pw):
-    """
-    Detecting common dictionary words within a password.
-    """
+    """Detect common dictionary words."""
 
     pw = pw.lower()
 
@@ -167,13 +189,9 @@ def has_dictionary_word(pw):
         for word in COMMON_WORDS
     )
 
-#Combinig all patterns check
 
 def detect_patterns(pw):
-    """
-    Collecting all predictable patterns found
-    in the supplied password.
-    """
+    """Collect all predictable patterns."""
 
     findings = []
 
@@ -196,72 +214,12 @@ def detect_patterns(pw):
 
 
 
-# Locate the common password file in this project folder.
-PASSWORD_FILE = Path(__file__).with_name("checkpassword")
+# WEEK 2 PASSWORD STRENGTH EVALUATION
 
-# PASSWORD LENGTH CHECK
-
-def check_length(pw):
-    """Return 1 if password meets the minimum length, otherwise 0."""
-
-    if len(pw) >= MIN_LENGTH:
-        return 1
-
-    return 0
-
-
-# CHARACTER CHECKS
-
-def check_lowercase(pw):
-    """Checking whether the password contains lowercase letters."""
-
-    return int(any(char.islower() for char in pw))
-
-
-def check_uppercase(pw):
-    """Checking whether the password contains uppercase letters."""
-
-    return int(any(char.isupper() for char in pw))
-
-
-def check_digits(pw):
-    """Checking whether the password contains digits."""
-
-    return int(any(char.isdigit() for char in pw))
-
-
-def check_symbols(pw):
-    """Checking whether the password contains special symbols."""
-
-    return int(any(not char.isalnum() for char in pw))
-
-# COMMON PASSWORD CHECK
-
-def is_common_password(pw):
-    """
-    Checking whether a password appears in the local
-    checkpassword file list.
-
-    The comparison ignores uppercase/lowercase differences.
-    """
-
-    if not PASSWORD_FILE.exists():
-        return False
-
-    with PASSWORD_FILE.open("r", encoding="utf-8") as file:
-        common_passwords = {
-            line.strip().casefold()
-            for line in file
-            if line.strip()
-        }
-
-    return pw.casefold() in common_passwords
-
-# PASSWORD STRENGTH EVALUATION upd
 
 def evaluate_password(pw):
     """
-    Evaluating password strength using Week 1 checks
+    Evaluate password strength using Week 1 checks
     and Week 2 predictable-pattern detection.
     """
 
@@ -273,23 +231,20 @@ def evaluate_password(pw):
         "symbols": check_symbols(pw)
     }
 
-    # Original Week 1 score.
     base_score = sum(checks.values())
 
-    # Week 2 pattern checks.
     common = is_common_password(pw)
+
     patterns = detect_patterns(pw)
- 
-    # Calculate pattern penalty.
+
     if common:
         adjusted_score = 0
+
     else:
         adjusted_score = max(
             0,
             base_score - len(patterns)
         )
-
-    # Determining the rating.
 
     if adjusted_score <= 2:
         strength = "Weak"
@@ -300,37 +255,27 @@ def evaluate_password(pw):
     else:
         strength = "Strong"
 
-    # Collecting recommendations.
     tips = []
 
     if checks["length"] == 0:
-        tips.append(
-            "Use at least 12 characters."
-        )
+        tips.append("Use at least 12 characters.")
 
     if checks["lowercase"] == 0:
-        tips.append(
-            "Include lowercase letters."
-        )
+        tips.append("Include lowercase letters.")
 
     if checks["uppercase"] == 0:
-        tips.append(
-            "Include uppercase letters."
-        )
+        tips.append("Include uppercase letters.")
 
     if checks["digits"] == 0:
-        tips.append(
-            "Include at least one number."
-        )
+        tips.append("Include at least one number.")
 
     if checks["symbols"] == 0:
-        tips.append(
-            "Include at least one special symbol."
-        )
+        tips.append("Include at least one special symbol.")
 
     if common:
         tips.append(
-            "This password appears in the common-password list. Choose another password."
+            "This password appears in the common-password "
+            "list. Choose another password."
         )
 
     for pattern in patterns:
@@ -351,78 +296,200 @@ def evaluate_password(pw):
         "tips": tips
     }
 
-    # A known common password in the checkpassword is always classified as Weak.
-    common = is_common_password(pw)
 
-    if common:
-        strength = "Weak"
-        tips.insert(
-            0,
-            "This password appears in the local common-password list. "
-            "Choose a different, less predictable password."
+
+# WEEK 3 SHA-1 HASHING
+
+
+def generate_sha1_hash(pw):
+    """Generate an uppercase SHA-1 hash for HIBP lookup."""
+
+    return hashlib.sha1(
+        pw.encode("utf-8")
+    ).hexdigest().upper()
+
+
+
+# WEEK 3: K-ANONYMITY SPLIT
+
+
+def split_hash(pw):
+    """Split SHA-1 hash into a five-character prefix
+    and a 35-character suffix."""
+
+    password_hash = generate_sha1_hash(pw)
+
+    prefix = password_hash[:5]
+    suffix = password_hash[5:]
+
+    return prefix, suffix
+
+
+
+# WEEK 3 HAVE I BEEN PWNED BREACH CHECK
+
+
+def check_breach(pw):
+    """
+    Check a password against the HIBP Pwned Passwords
+    range API.
+
+    Only the five-character SHA-1 prefix is sent.
+    The remaining suffix is compared locally.
+    """
+
+    prefix, suffix = split_hash(pw)
+
+    url = HIBP_RANGE_URL + prefix
+
+    try:
+
+        response = requests.get(
+            url,
+            timeout=REQUEST_TIMEOUT
         )
 
-    elif score <= 2:
-        strength = "Weak"
+        response.raise_for_status()
 
-    elif score <= 4:
-        strength = "Medium"
+        for line in response.text.splitlines():
 
-    else:
-        strength = "Strong"
+            parts = line.strip().split(":", 1)
 
-    return score, strength, tips, common
+            if len(parts) != 2:
+                continue
+
+            returned_suffix = parts[0].upper()
+            count_text = parts[1]
+
+            if returned_suffix == suffix:
+
+                try:
+                    count = int(count_text)
+
+                except ValueError:
+                    continue
+
+                return {
+                    "checked": True,
+                    "count": count,
+                    "error": None
+                }
+
+        return {
+            "checked": True,
+            "count": 0,
+            "error": None
+        }
+
+    except requests.exceptions.RequestException:
+
+        return {
+            "checked": False,
+            "count": None,
+            "error": (
+                "Unable to check breach status. "
+                "Please check your internet connection "
+                "and try again."
+            )
+        }
+
 
 # MAIN APPLICATION
 
 def main():
+
+    print("=" * 50)
+    print("       PASSGUARD SECURITY CHECKER")
+    print("=" * 50)
+
+    print("\nEnter a sample password to evaluate.")
+    print("Your password will not be displayed.")
+
+    # Collecting the actual password entered by the user.
     password = getpass.getpass("\nEnter password: ")
 
     if not password:
         print("\nNo password was entered.")
         return
 
-    # Evaluate the password.
-result = evaluate_password(pw)
+    # Performing Week 1 and Week 2 evaluation.
+    result = evaluate_password(password)
 
-print("\n" + "-" * 45)
-print("       PASSGUARD SECURITY REPORT")
-print("-" * 45)
+    # Performing Week 3 breach checking.
+    breach_result = check_breach(password)
 
-print(f"Password Score: {result['score']}/5")
-print(f"Strength Level: {result['strength']}")
+    print("\n" + "-" * 50)
+    print("           SECURITY REPORT")
+    print("-" * 50)
 
-print(
-    f"Estimated Entropy: {result['entropy']} bits"
-)
+    # Existing strength information.
+    print(f"Password Score: {result['score']}/5")
+    print(f"Strength Level: {result['strength']}")
 
-if result["common"]:
-    print("Common Password Check: Match found")
-else:
-    print("Common Password Check: No match found")
+    print(
+        f"Estimated Entropy: {result['entropy']} bits"
+    )
 
-if result["patterns"]:
-    print("\nPredictable Patterns Detected:")
+    # Existing common password result.
+    if result["common"]:
+        print("Common Password Check: Match found")
 
-    for pattern in result["patterns"]:
-        print(f"- {pattern}")
+    else:
+        print("Common Password Check: No match found")
 
-if result["tips"]:
-    print("\nImprovement Recommendations:")
+    # Week 3 breach result.
+    print("\nBREACH CHECK RESULT")
 
-    for number, tip in enumerate(
-        result["tips"], start=1
-    ):
-        print(f"{number}. {tip}")
+    if not breach_result["checked"]:
 
-else:
-    print("\nAll five original password checks passed.")
+        print(
+            "Breach Status: "
+            "Could not complete the online check."
+        )
 
-print("\nPassword evaluation completed.")
-print("Your password was not printed or saved.")
-print("-" * 45)
+        print(f"Message: {breach_result['error']}")
+
+    elif breach_result["count"] > 0:
+
+        print("Breach Status: BREACHED")
+
+        print(
+            f"Breach Count: {breach_result['count']}"
+        )
+
+    else:
+
+        print("Breach Status: No match found")
+
+        print("Breach Count: 0")
+
+    # Existing predictable-pattern results.
+    if result["patterns"]:
+
+        print("\nPredictable Patterns Detected:")
+
+        for pattern in result["patterns"]:
+            print(f"- {pattern}")
+
+    # Existing improvement recommendations.
+    if result["tips"]:
+
+        print("\nImprovement Recommendations:")
+
+        for number, tip in enumerate(
+            result["tips"], start=1
+        ):
+            print(f"{number}. {tip}")
+
+    else:
+
+        print("\nAll five original password checks passed.")
+
+    print("\nPassword evaluation completed.")
+    print("Your password was not printed or saved.")
+
+    print("=" * 50)
 
 
-# Run the program only when this file is executed directly.
 if __name__ == "__main__":
     main()

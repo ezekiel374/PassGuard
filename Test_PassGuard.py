@@ -7,7 +7,10 @@ from PassGuard import (
     has_repeated_characters,
     has_year_pattern
 )
+import hashlib
+from unittest.mock import Mock, patch
 
+import PassGuard
 
 
 def test_weak_password():
@@ -73,3 +76,123 @@ def test_strong_password_has_no_patterns():
 
     assert result["patterns"] == []
     assert result["score"] == 5
+
+
+# WEEK 3 MOCKED HIBP TESTS
+
+def test_password_reports_breach_count():
+
+    password = "password"
+
+    # Generating the hash locally for the test.
+    password_hash = hashlib.sha1(
+        password.encode("utf-8")
+    ).hexdigest().upper()
+
+    prefix = password_hash[:5]
+    suffix = password_hash[5:]
+
+    # Simulatiing an HIBP response.
+    mock_response = Mock()
+
+    mock_response.text = f"{suffix}:7\r\n"
+
+    mock_response.raise_for_status.return_value = None
+
+    # Replacing the real network request with the mock.
+    with patch(
+        "PassGuard.requests.get",
+        return_value=mock_response
+    ):
+
+        result = PassGuard.check_breach(password)
+
+    assert result["checked"] is True
+    assert result["count"] == 7
+    assert result["error"] is None
+
+
+def test_only_five_character_prefix_is_requested():
+
+    password = "password"
+
+    password_hash = hashlib.sha1(
+        password.encode("utf-8")
+    ).hexdigest().upper()
+
+    prefix = password_hash[:5]
+    suffix = password_hash[5:]
+
+    mock_response = Mock()
+
+    mock_response.text = f"{suffix}:7\r\n"
+
+    mock_response.raise_for_status.return_value = None
+
+    with patch(
+        "PassGuard.requests.get",
+        return_value=mock_response
+    ) as mocked_get:
+
+        PassGuard.check_breach(password)
+
+    # Inspecting the URL sent to the mocked service.
+    requested_url = mocked_get.call_args.args[0]
+
+    expected_url = (
+        PassGuard.HIBP_RANGE_URL + prefix
+    )
+
+    assert requested_url == expected_url
+
+    # Confirming that exactly five hash characters were sent.
+    requested_prefix = requested_url.rsplit("/", 1)[-1]
+
+    assert len(requested_prefix) == 5
+
+    # Confirm that neither the password nor suffix was sent.
+    assert password not in requested_prefix
+    assert suffix not in requested_prefix
+
+    # Confirm that the timeout was included.
+    assert mocked_get.call_args.kwargs["timeout"] == 10
+
+
+def test_password_not_found_in_breach_response():
+
+    password = "AnotherSamplePassword!92"
+
+    mock_response = Mock()
+
+    # identifying that No matching suffix is returned.
+    mock_response.text = (
+        "ABCDEF1234567890:5\r\n"
+    )
+
+    mock_response.raise_for_status.return_value = None
+
+    with patch(
+        "PassGuard.requests.get",
+        return_value=mock_response
+    ):
+
+        result = PassGuard.check_breach(password)
+
+    assert result["checked"] is True
+    assert result["count"] == 0
+
+
+def test_network_timeout_is_handled():
+
+    password = "AnotherSamplePassword!92"
+
+    with patch(
+        "PassGuard.requests.get",
+        side_effect=PassGuard.requests.exceptions.Timeout
+    ):
+
+        result = PassGuard.check_breach(password)
+
+    assert result["checked"] is False
+    assert result["count"] is None
+    assert result["error"] is not None
