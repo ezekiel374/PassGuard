@@ -196,3 +196,116 @@ def test_network_timeout_is_handled():
     assert result["checked"] is False
     assert result["count"] is None
     assert result["error"] is not None
+
+
+
+# WEEK 4 SECURE PASSPHRASE GENERATOR TESTS
+
+import ast
+import inspect
+from unittest.mock import patch
+
+import passphrase
+
+
+def test_passphrase_word_count():
+
+    with patch(
+        "passphrase.secrets.choice",
+        side_effect=["river", "cloud", "amber", "forest"]
+    ):
+
+        result = passphrase.generate_passphrase(4, "-")
+
+
+    assert len(result.split("-")) == 4
+
+
+def test_passphrase_separator():
+
+    with patch(
+        "passphrase.secrets.choice",
+        side_effect=["river", "cloud", "amber"]
+    ):
+
+        result = passphrase.generate_passphrase(3, "@")
+
+
+    assert result == "river@cloud@amber"
+
+
+def test_passphrase_default_values():
+
+    with patch(
+        "passphrase.secrets.choice",
+        side_effect=["river", "cloud", "amber", "forest"]
+    ):
+
+        result = passphrase.generate_passphrase()
+
+
+    assert result == "river-cloud-amber-forest"
+
+
+def test_passphrase_invalid_word_count():
+
+    import pytest
+
+    with pytest.raises(ValueError):
+
+        passphrase.generate_passphrase(2)
+
+
+def test_passphrase_invalid_separator():
+
+    import pytest
+
+    with pytest.raises(ValueError):
+
+        passphrase.generate_passphrase(4, "")
+
+
+def test_passphrase_rejects_non_integer_word_count():
+
+    import pytest
+
+    with pytest.raises(ValueError):
+
+        passphrase.generate_passphrase("four")
+
+
+def test_passphrase_uses_secrets_choice():
+
+    with patch(
+        "passphrase.secrets.choice",
+        return_value="river"
+    ) as mocked_choice:
+
+        passphrase.generate_passphrase(4)
+
+
+    assert mocked_choice.call_count == 4
+
+
+def test_passphrase_does_not_import_random():
+
+    source = inspect.getsource(passphrase)
+
+    tree = ast.parse(source)
+
+    imported_modules = []
+
+    for node in ast.walk(tree):
+
+        if isinstance(node, ast.Import):
+
+            imported_modules.extend(
+                alias.name for alias in node.names
+            )
+
+        elif isinstance(node, ast.ImportFrom):
+
+            imported_modules.append(node.module)
+
+
+    assert "random" not in imported_modules

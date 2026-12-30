@@ -4,13 +4,14 @@
 ## Project Overview
 
 PassGuard is local-only Python
-command line(CL) application developed as part of WEEK 1 and WEEk 2
+command line(CL) application developed as part of my WEEK 1, 2,3, and WEEk 4
 of my remote cybersecurity internship at SkillMe.
 The application evaluates password characteristics
 and provides recommendations for improving password
-strength.It  supports a small local list of common passwords i named (checkpassword).
-
-It also estimate password entropy and check for common passwords, dictionary words, keyboard sequences, numeric run,repeated characters and year patterns.
+strength.It  supports a small local list of common passwords i named (common.txt).
+It also estimate password entropy and check for common passwords, dictionary words, keyboard sequences, numeric run,repeated characters and year patterns,
+Generated passphrases are assessed using the same security
+functions as manually entered passwords
 
 ## My project objective
 
@@ -22,6 +23,26 @@ Practice secure password input using Python getpass.
 Automated testing security.
 Estimate password Entropy.
 Dectionary word, Common passwords, Ketboard Sequency,Numeric sequency, and Repeatable Character detection.
+Displays HIBP breach results and improvement tips.
+Generates passphrases using Python's secrets module.
+Allows configurable word counts.
+Allows configurable separators.
+Uses a Streamlit web interface
+
+## following modules are included in Python:
+import....
+
+secrets
+getpass
+hashlib
+math
+re
+pathlib
+ast
+inspect
+from unittest.mock import patch
+
+import passphrase.....
 
 ## Features
 
@@ -41,6 +62,13 @@ keyboard sequence detection.
 Repeatable character detection.
 Numeric sequence detection.
 Automated testing using pytest.
+Generates passphrases using Python's secrets module.
+Allows configurable word counts.
+Allows configurable separators.
+Uses a Streamlit web interface.
+Displays password strength and entropy.
+Displays common-password and predictable-pattern results.
+Displays HIBP breach results and improvement tips.
 
 ## Technologies Used
 
@@ -51,6 +79,8 @@ Visual Studio Code
 Python getpass
 Python virtual environment (venv)
 pytest
+requests
+Streamlit
 
 ## The Structure of my project
 
@@ -61,6 +91,10 @@ checkpassword file (for sample password list)
 README.md
 .gitignore
 common.txt
+passphrase
+app.py
+.venv/
+
 
 ## Installation and Usage
 
@@ -152,3 +186,12 @@ Network timeout handling.
 
 The tests use mocked network responses and do not
 require an active internet connection.
+### Week 4: Passphrase Generator and Web UI
+
+Generates passphrases using Python's secrets module.
+Allows configurable word counts.
+Allows configurable separators.
+Uses a Streamlit web interface.
+Displays password strength and entropy.
+Displays common-password and predictable-pattern results.
+Displays HIBP breach results and improvement tips.
